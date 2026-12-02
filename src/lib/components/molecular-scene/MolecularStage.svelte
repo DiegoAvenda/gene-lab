@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import { Boxes, MonitorSmartphone, AlertTriangle } from '@lucide/svelte';
+	import { Boxes, MonitorSmartphone, AlertTriangle, Pause, Play, RotateCcw } from '@lucide/svelte';
 	import { detectWebGL, type MountedScene, type SceneKind } from '$lib/three/scenes/types';
 	import { cn } from '$lib/utils';
 
@@ -8,14 +8,18 @@
 		kind,
 		state: sceneState,
 		onPick,
+		onHover,
 		fallback,
+		overlay,
 		class: className,
 		label = 'Interactive molecular view'
 	}: {
 		kind: SceneKind;
 		state: unknown;
 		onPick?: (name: string) => void;
+		onHover?: (name: string | null) => void;
 		fallback?: Snippet;
+		overlay?: Snippet;
 		class?: string;
 		label?: string;
 	} = $props();
@@ -26,6 +30,7 @@
 	let loading = $state(true);
 	let show2d = $state(false);
 	let visible = $state(true);
+	let motionPaused = $state(false);
 
 	$effect(() => {
 		const current = sceneState;
@@ -37,6 +42,19 @@
 		if (show2d || !visible) scene.pause?.();
 		else scene.resume?.();
 	});
+
+	$effect(() => {
+		const paused = motionPaused;
+		if (scene) scene.setMotionPaused?.(paused);
+	});
+
+	function toggleMotion() {
+		motionPaused = !motionPaused;
+	}
+
+	function resetCamera() {
+		scene?.resetView?.();
+	}
 
 	onMount(() => {
 		if (!detectWebGL()) {
@@ -59,7 +77,9 @@
 				scene = instance;
 				scene.mount(host);
 				scene.setPickHandler((name) => onPick?.(name));
+				scene.setHoverHandler?.((name) => onHover?.(name));
 				scene.update(sceneState);
+				scene.setMotionPaused?.(motionPaused);
 				if (show2d || !visible) scene.pause?.();
 
 				observer = new IntersectionObserver(
@@ -134,15 +154,40 @@
 
 	{#if fallbackReason === 'none' && !loading}
 		<div
-			class="pointer-events-none absolute top-3 left-3 flex items-center gap-2 rounded-md border border-lab-line bg-lab-panel/80 px-2.5 py-1.5 backdrop-blur"
+			class="pointer-events-none absolute top-3 left-3 z-10 flex items-center gap-2 rounded-md border border-lab-line bg-lab-panel/80 px-2.5 py-1.5 backdrop-blur"
 		>
 			<span class="pulse-soft size-1.5 rounded-full bg-accent"></span>
 			<span class="font-mono text-[9px] tracking-[0.16em] text-lab-muted uppercase"
 				>Live molecular view</span
 			>
 		</div>
-		<div class="absolute top-3 right-3 flex items-center gap-1.5">
+		<div class="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+			{#if kind === 'dna' && !show2d}
+				<button
+					type="button"
+					class="rounded-md border border-lab-line bg-lab-panel/80 px-2 py-1.5 font-mono text-[9px] tracking-[0.12em] text-lab-muted uppercase backdrop-blur transition hover:text-lab-text"
+					onclick={toggleMotion}
+					aria-label={motionPaused ? 'Resume helix motion' : 'Pause helix motion'}
+					data-testid="toggle-motion"
+				>
+					{#if motionPaused}
+						<Play size={11} class="mr-1 inline" />Play
+					{:else}
+						<Pause size={11} class="mr-1 inline" />Pause
+					{/if}
+				</button>
+				<button
+					type="button"
+					class="rounded-md border border-lab-line bg-lab-panel/80 px-2 py-1.5 font-mono text-[9px] tracking-[0.12em] text-lab-muted uppercase backdrop-blur transition hover:text-lab-text"
+					onclick={resetCamera}
+					aria-label="Reset camera view"
+					data-testid="reset-camera"
+				>
+					<RotateCcw size={11} class="mr-1 inline" />Reset
+				</button>
+			{/if}
 			<button
+				type="button"
 				class="rounded-md border border-lab-line bg-lab-panel/80 px-2.5 py-1.5 font-mono text-[9px] tracking-[0.12em] text-lab-muted uppercase backdrop-blur transition hover:text-lab-text"
 				onclick={() => (show2d = !show2d)}
 				aria-pressed={show2d}
@@ -153,10 +198,17 @@
 					/>2D{/if}
 			</button>
 		</div>
+
+		{#if !show2d && overlay}
+			{@render overlay()}
+		{/if}
+
 		<div
-			class="pointer-events-none absolute right-3 bottom-3 rounded border border-lab-line/70 bg-lab-panel/60 px-2 py-1 font-mono text-[8px] tracking-[0.14em] text-lab-faint uppercase"
+			class="pointer-events-none absolute right-3 bottom-3 z-10 rounded border border-lab-line/70 bg-lab-panel/60 px-2 py-1 font-mono text-[8px] tracking-[0.14em] text-lab-faint uppercase"
 		>
-			Drag to orbit · scroll to zoom
+			{kind === 'dna'
+				? 'Drag to orbit · right-drag to pan · scroll to zoom'
+				: 'Drag to orbit · scroll to zoom'}
 		</div>
 	{/if}
 </div>

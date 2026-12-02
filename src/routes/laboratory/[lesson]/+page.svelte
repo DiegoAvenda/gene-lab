@@ -279,7 +279,7 @@
 
 			{#if completion.progress.completedLessons.length >= 6}
 				<div
-					class="mt-4 flex items-start gap-3 rounded-lg border border-lab-line bg-white/[0.02] p-3.5"
+					class="mt-4 flex items-start gap-3 rounded-lg border border-lab-line bg-white/2 p-3.5"
 				>
 					<Atom size={17} class="mt-0.5 shrink-0 text-lab-faint" />
 					<div>

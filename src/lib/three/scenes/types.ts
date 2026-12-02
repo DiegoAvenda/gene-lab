@@ -6,9 +6,19 @@ export interface MountedScene {
 	mount(container: HTMLElement): void;
 	update(state: unknown): void;
 	setPickHandler(handler: ((name: string) => void) | null): void;
+	setHoverHandler?: (handler: ((name: string | null) => void) | null) => void;
+	resetView?: () => void;
+	setMotionPaused?: (paused: boolean) => void;
 	pause?(): void;
 	resume?(): void;
 	dispose(): void;
+}
+
+export interface DnaPlacementEvent {
+	index: number;
+	base: string;
+	correct: boolean;
+	nonce: number;
 }
 
 export interface DnaSceneState {
@@ -17,6 +27,10 @@ export interface DnaSceneState {
 	target: string;
 	complete: boolean;
 	errorIndex: number | null;
+	selectedIndex?: number | null;
+	introMode?: boolean;
+	highlightedBase?: string | null;
+	lastPlaced?: DnaPlacementEvent | null;
 }
 
 export interface TranscriptionSceneState {

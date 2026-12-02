@@ -227,4 +227,27 @@ test.describe('Module 01 — Protein Foundry', () => {
 		await expect(page.getByText('This specimen is not in the archive.')).toBeVisible();
 		await expect(page.getByRole('link', { name: /return home/i })).toBeVisible();
 	});
+
+	test('lesson 01 renders 3D double helix, mission briefing, and viewport controls', async ({
+		page
+	}) => {
+		await page.goto('/laboratory/1');
+		await expect(page.getByTestId('lesson-dna-workbench')).toBeVisible({ timeout: 20_000 });
+		await expect(page.getByTestId('lesson-dna-intro')).toBeVisible();
+		await expect(page.getByText('Educational molecular model')).toBeVisible();
+		await expect(page.getByText('Pos 1/8')).toBeVisible();
+
+		await expect(page.getByTestId('toggle-motion')).toBeVisible();
+		await page.getByTestId('toggle-motion').click();
+		await expect(page.getByTestId('toggle-motion')).toContainText('Play');
+		await page.getByTestId('reset-camera').click();
+
+		await page.getByTestId('begin-synthesis').click();
+		await expect(page.getByTestId('lesson-dna-intro')).toHaveCount(0);
+
+		await page.getByRole('button', { name: '2D' }).click();
+		await expect(page.getByText('2D DOUBLE-HELIX PROJECTION')).toBeVisible();
+		await page.getByRole('button', { name: '3D' }).click();
+		await expect(page.locator('canvas')).toBeVisible();
+	});
 });

@@ -69,4 +69,8 @@ export class Animator {
 	clear(): void {
 		this.tweens = [];
 	}
+
+	hasActive(): boolean {
+		return this.tweens.length > 0;
+	}
 }

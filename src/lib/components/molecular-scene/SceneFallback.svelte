@@ -31,53 +31,144 @@
 		{#if kind === 'dna'}
 			{@const template = String(s.template ?? 'TACCCGAA')}
 			{@const partner = (s.partner as (string | null)[]) ?? []}
+			{@const selectedIndex = typeof s.selectedIndex === 'number' ? s.selectedIndex : -1}
+			{@const errorIndex = typeof s.errorIndex === 'number' ? s.errorIndex : -1}
+			{@const strandA = template
+				.split('')
+				.map((_, i) => {
+					const x = 48 + i * 38;
+					const y = 112 + Math.sin(i * 0.72 - 0.5) * 40;
+					return `${i === 0 ? 'M' : 'L'} ${x} ${y.toFixed(1)}`;
+				})
+				.join(' ')}
+			{@const strandB = template
+				.split('')
+				.map((_, i) => {
+					const x = 48 + i * 38;
+					const y = 112 + Math.sin(i * 0.72 - 0.5 + 2.48) * 40;
+					return `${i === 0 ? 'M' : 'L'} ${x} ${y.toFixed(1)}`;
+				})
+				.join(' ')}
+
+			<path d={strandA} fill="none" stroke="#38d9c0" stroke-width="3" opacity="0.85" />
+			<path
+				d={strandB}
+				fill="none"
+				stroke={s.complete ? '#67b7ff' : '#2c4c5e'}
+				stroke-width="3"
+				stroke-dasharray={s.complete ? undefined : '5 4'}
+				opacity="0.85"
+			/>
+
+			<text x="16" y="78" font-size="8" font-family="monospace" fill="#38d9c0">3′</text>
+			<text x="334" y="138" font-size="8" font-family="monospace" fill="#38d9c0">5′</text>
+			<text x="16" y="148" font-size="8" font-family="monospace" fill="#67b7ff">5′</text>
+			<text x="334" y="88" font-size="8" font-family="monospace" fill="#67b7ff">3′</text>
+
 			{#each template.split('') as base, index}
-				{@const x = 60 + index * 34}
-				<circle cx={x} cy="82" r="12" fill={colour(base)} opacity="0.9" />
-				<text {x} y="86" text-anchor="middle" font-size="10" font-family="monospace" fill="#04100e"
-					>{base}</text
+				{@const x = 48 + index * 38}
+				{@const yA = 112 + Math.sin(index * 0.72 - 0.5) * 40}
+				{@const yB = 112 + Math.sin(index * 0.72 - 0.5 + 2.48) * 40}
+				{@const p = partner[index]}
+				{@const isError = errorIndex === index}
+				{@const isSelected = selectedIndex === index}
+				{@const isGC = base === 'C' || base === 'G'}
+
+				{#if p}
+					<line
+						x1={x}
+						y1={yA}
+						x2={x}
+						y2={yB}
+						stroke={isError ? '#fb7185' : isGC ? '#9cb8ff' : '#7ee8c7'}
+						stroke-width={isGC ? 2.4 : 1.6}
+						stroke-dasharray={isError ? '2 3' : '4 2'}
+						opacity="0.85"
+					/>
+				{:else}
+					<line
+						x1={x}
+						y1={yA}
+						x2={x}
+						y2={yB}
+						stroke="#20323d"
+						stroke-dasharray="2 4"
+						opacity="0.7"
+					/>
+				{/if}
+
+				<circle cx={x} cy={yA} r="10.5" fill={colour(base)} opacity="0.95" />
+				<text
+					{x}
+					y={yA + 3.5}
+					text-anchor="middle"
+					font-size="9"
+					font-family="monospace"
+					font-weight="700"
+					fill="#04100e">{base}</text
 				>
-				{#if partner[index]}
-					<line x1={x} y1="94" x2={x} y2="128" stroke="#2b5666" />
-					<circle cx={x} cy="140" r="12" fill={colour(partner[index] as string)} opacity="0.9" />
+
+				{#if isSelected && !s.complete}
+					<circle
+						cx={x}
+						cy={yB}
+						r="14"
+						fill="none"
+						stroke="#45e0c8"
+						stroke-width="1.5"
+						opacity="0.8"
+					/>
+				{/if}
+
+				{#if p}
+					<circle cx={x} cy={yB} r="10.5" fill={isError ? '#fb7185' : colour(p)} opacity="0.95" />
 					<text
 						{x}
-						y="144"
+						y={yB + 3.5}
 						text-anchor="middle"
-						font-size="10"
+						font-size="9"
 						font-family="monospace"
-						fill="#04100e">{partner[index]}</text
+						font-weight="700"
+						fill="#04100e">{p}</text
 					>
 				{:else}
-					<line x1={x} y1="94" x2={x} y2="128" stroke="#20323d" stroke-dasharray="3 4" />
-					<circle cx={x} cy="140" r="12" fill="none" stroke="#20323d" stroke-dasharray="2 3" />
+					<circle
+						cx={x}
+						cy={yB}
+						r="10.5"
+						fill="#070c12"
+						stroke={isSelected ? '#45e0c8' : '#2c4c5e'}
+						stroke-dasharray="2 3"
+					/>
+					<text
+						{x}
+						y={yB + 3}
+						text-anchor="middle"
+						font-size="9"
+						font-family="monospace"
+						fill="#5a7080">·</text
+					>
 				{/if}
 			{/each}
+
 			<text
 				x="180"
-				y="200"
+				y="196"
 				text-anchor="middle"
-				font-size="9"
+				font-size="8"
 				font-family="monospace"
 				fill="#5a7080"
-				letter-spacing="2">3′ TEMPLATE · 5′ PARTNER</text
+				letter-spacing="1.6">3′→5′ TEMPLATE · 5′→3′ PARTNER · 2D DOUBLE-HELIX PROJECTION</text
 			>
-			{#if s.complete}
-				<path
-					d="M60 175 C 120 150, 240 200, 300 175"
-					fill="none"
-					stroke="#45e0c8"
-					stroke-width="2"
-					opacity="0.8"
-				/>
-				<path
-					d="M60 200 C 120 175, 240 225, 300 200"
-					fill="none"
-					stroke="#9b8cff"
-					stroke-width="2"
-					opacity="0.8"
-				/>
-			{/if}
+			<text
+				x="180"
+				y="211"
+				text-anchor="middle"
+				font-size="7"
+				font-family="monospace"
+				fill="#475c6b"
+				letter-spacing="1.2">EDUCATIONAL MOLECULAR MODEL</text
+			>
 		{:else if kind === 'transcription'}
 			{@const template = String(s.template ?? 'TACCCGAAAATT')}
 			{@const built = (s.built as (string | null)[]) ?? []}

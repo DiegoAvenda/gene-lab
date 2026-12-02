@@ -31,6 +31,8 @@
 		hint,
 		onhint,
 		onpick,
+		onhover,
+		sceneOverlay,
 		message,
 		children
 	}: {
@@ -43,6 +45,8 @@
 		hint: string | null;
 		onhint: () => void;
 		onpick?: (name: string) => void;
+		onhover?: (name: string | null) => void;
+		sceneOverlay?: Snippet;
 		message?: { tone: 'good' | 'bad' | 'info'; text: string } | null;
 		children: Snippet;
 	} = $props();
@@ -187,8 +191,12 @@
 					kind={sceneKind}
 					state={sceneState}
 					onPick={onpick}
+					onHover={onhover}
+					overlay={sceneOverlay}
 					{fallback}
-					class="h-[330px] sm:h-[390px] lg:h-[430px]"
+					class={sceneKind === 'dna'
+						? 'h-[360px] sm:h-[430px] lg:h-[480px]'
+						: 'h-[330px] sm:h-[390px] lg:h-[430px]'}
 					label={`${lesson.title} molecular visualization`}
 				/>
 			</div>
