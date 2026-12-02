@@ -158,8 +158,9 @@ src/
 
 - `MolecularStage.svelte` detects WebGL, dynamically imports the requested scene, mounts it,
   pauses it when off-screen, and disposes it on unmount.
-- A 2D SVG schematic is always available. It is shown automatically when WebGL is unavailable or
-  scene initialisation fails, and can be toggled by the user when WebGL works.
+- A 2D SVG schematic is shown automatically when WebGL is unavailable or scene initialisation
+  fails. The top molecular viewer itself is dedicated to the interactive 3D model; the Base Pairing
+  Bench below provides the flat 2D ladder representation.
 - The six scenes share `LabScene`, an `Animator`, and reusable materials/geometry. There is no
   React Three Fiber and no external 3D asset pipeline.
 - All molecular geometry except the Lesson 06 Cα backbone is a procedural teaching model.

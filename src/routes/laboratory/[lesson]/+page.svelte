@@ -278,9 +278,7 @@
 			</div>
 
 			{#if completion.progress.completedLessons.length >= 6}
-				<div
-					class="mt-4 flex items-start gap-3 rounded-lg border border-lab-line bg-white/2 p-3.5"
-				>
+				<div class="mt-4 flex items-start gap-3 rounded-lg border border-lab-line bg-white/2 p-3.5">
 					<Atom size={17} class="mt-0.5 shrink-0 text-lab-faint" />
 					<div>
 						<p class="text-xs font-medium text-lab-muted">Module 02 — Molecular Machines</p>

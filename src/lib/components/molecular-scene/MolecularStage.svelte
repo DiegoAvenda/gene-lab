@@ -1,14 +1,6 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import {
-		Boxes,
-		MonitorSmartphone,
-		AlertTriangle,
-		Pause,
-		Play,
-		RotateCcw,
-		Info
-	} from '@lucide/svelte';
+	import { AlertTriangle, Pause, Play, RotateCcw, Info } from '@lucide/svelte';
 	import { detectWebGL, type MountedScene, type SceneKind } from '$lib/three/scenes/types';
 	import { cn } from '$lib/utils';
 
@@ -36,7 +28,6 @@
 	let scene: MountedScene | null = null;
 	let fallbackReason = $state<'none' | 'unavailable' | 'error'>('none');
 	let loading = $state(true);
-	let show2d = $state(false);
 	let visible = $state(true);
 	let motionPaused = $state(false);
 	let modelInfoOpen = $state(false);
@@ -48,7 +39,7 @@
 
 	$effect(() => {
 		if (!scene) return;
-		if (show2d || !visible) scene.pause?.();
+		if (!visible) scene.pause?.();
 		else scene.resume?.();
 	});
 
@@ -89,7 +80,7 @@
 				scene.setHoverHandler?.((name) => onHover?.(name));
 				scene.update(sceneState);
 				scene.setMotionPaused?.(motionPaused);
-				if (show2d || !visible) scene.pause?.();
+				if (!visible) scene.pause?.();
 
 				observer = new IntersectionObserver(
 					(entries) => {
@@ -120,13 +111,11 @@
 	class={cn('relative overflow-hidden rounded-xl border border-lab-line bg-[#050a0e]', className)}
 	aria-label={label}
 	role="img"
+	data-molecular-stage
 >
-	<div
-		bind:this={host}
-		class={cn('absolute inset-0', (show2d || fallbackReason !== 'none') && 'hidden')}
-	></div>
+	<div bind:this={host} class={cn('absolute inset-0', fallbackReason !== 'none' && 'hidden')}></div>
 
-	{#if show2d || fallbackReason !== 'none'}
+	{#if fallbackReason !== 'none'}
 		<div class="absolute inset-0">
 			{@render fallback?.()}
 		</div>
@@ -174,7 +163,7 @@
 						>Live molecular view</span
 					>
 				</div>
-				{#if kind === 'dna' && !show2d}
+				{#if kind === 'dna'}
 					<div class="pointer-events-auto relative">
 						<button
 							type="button"
@@ -204,7 +193,7 @@
 			</div>
 
 			<div class="pointer-events-auto flex items-center gap-1.5">
-				{#if kind === 'dna' && !show2d}
+				{#if kind === 'dna'}
 					<button
 						type="button"
 						class="rounded-md border border-lab-line bg-lab-panel/80 px-2 py-1.5 font-mono text-[9px] tracking-[0.12em] text-lab-muted uppercase backdrop-blur transition hover:text-lab-text"
@@ -228,34 +217,30 @@
 						<RotateCcw size={11} class="mr-1 inline" />Reset
 					</button>
 				{/if}
-				<button
-					type="button"
-					class="rounded-md border border-lab-line bg-lab-panel/80 px-2.5 py-1.5 font-mono text-[9px] tracking-[0.12em] text-lab-muted uppercase backdrop-blur transition hover:text-lab-text"
-					onclick={() => (show2d = !show2d)}
-					aria-pressed={show2d}
-				>
-					{#if show2d}<Boxes size={11} class="mr-1 inline" />3D{:else}<MonitorSmartphone
-							size={11}
-							class="mr-1 inline"
-						/>2D{/if}
-				</button>
 			</div>
 		</div>
 
 		<div
-			class="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-end justify-between gap-2"
+			class="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex items-stretch justify-between gap-3"
+			data-testid="molecular-hud"
+			data-molecular-hud
 		>
-			<div class="min-w-0">
-				{#if !show2d && overlay}
+			<div class="flex min-w-0">
+				{#if overlay}
 					{@render overlay()}
 				{/if}
 			</div>
 			<div
-				class="ml-auto rounded border border-lab-line/70 bg-lab-panel/60 px-2 py-1 font-mono text-[8px] tracking-[0.14em] text-lab-faint uppercase"
+				class="flex max-w-[58%] shrink flex-col justify-center gap-0.5 rounded-lg border border-lab-line/80 bg-lab-panel/85 px-2.5 py-2 font-mono text-[8px] leading-snug tracking-[0.08em] text-lab-faint uppercase backdrop-blur sm:max-w-none sm:px-3 sm:text-[9px] sm:tracking-[0.12em]"
+				data-testid="camera-controls-card"
 			>
-				{kind === 'dna'
-					? 'Drag to orbit · right-drag to pan · scroll to zoom'
-					: 'Drag to orbit · scroll to zoom'}
+				{#if kind === 'dna'}
+					<span class="block">LEFT-DRAG TO ORBIT · RIGHT-DRAG TO PAN</span>
+					<span class="block">SCROLL TO ZOOM · CLICK SLOT TO SELECT</span>
+				{:else}
+					<span class="block">DRAG TO ORBIT · SCROLL TO ZOOM</span>
+					<span class="block">CLICK SLOT TO SELECT</span>
+				{/if}
 			</div>
 		</div>
 	{/if}

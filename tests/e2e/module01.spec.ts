@@ -266,22 +266,45 @@ test.describe('Module 01 — Protein Foundry', () => {
 		await page.getByTestId('begin-synthesis').click();
 		await expect(page.getByTestId('lesson-dna-intro')).toHaveCount(0);
 
-		// Place A–T (2 H-bonds) and C–G (3 H-bonds) and verify 2D sync & Clear
+		// The top viewer is 3D-only; the 2D control should be gone.
+		await expect(page.getByRole('button', { name: '2D' })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: '3D' })).toHaveCount(0);
+		await expect(page.locator('canvas')).toBeVisible();
+
+		// Place A–T (2 H-bonds) and C–G (3 H-bonds) and verify the live 3D state sync.
 		await page.getByTestId('partner-slot-0').click();
 		await page.getByTestId('base-palette-A').click();
+		await expect(
+			page.getByText('T pairs with A (2 H-bonds). 1 of 8 positions paired.')
+		).toBeVisible();
+
 		await page.getByTestId('partner-slot-2').click();
 		await page.getByTestId('base-palette-G').click();
+		await expect(
+			page.getByText('C pairs with G (3 H-bonds). 2 of 8 positions paired.')
+		).toBeVisible();
 
-		await page.getByRole('button', { name: '2D' }).click();
-		await expect(page.getByText('2D DOUBLE-HELIX PROJECTION')).toBeVisible();
-		await expect(page.locator('svg line[stroke="#7ee8c7"]')).toHaveCount(2);
-		await expect(page.locator('svg line[stroke="#9cb8ff"]')).toHaveCount(3);
+		// Both bottom HUD cards share one row and the same baseline/height.
+		const slotCard = await page.getByTestId('slot-info-card').boundingBox();
+		const cameraCard = await page.getByTestId('camera-controls-card').boundingBox();
+		expect(slotCard).not.toBeNull();
+		expect(cameraCard).not.toBeNull();
+		if (slotCard && cameraCard) {
+			expect(Math.abs(slotCard.y - cameraCard.y)).toBeLessThan(1);
+			expect(Math.abs(slotCard.height - cameraCard.height)).toBeLessThan(1);
+			expect(slotCard.x + slotCard.width).toBeLessThanOrEqual(cameraCard.x);
+		}
+		await expect(page.getByTestId('camera-controls-card')).toContainText(
+			'LEFT-DRAG TO ORBIT · RIGHT-DRAG TO PAN'
+		);
+		await expect(page.getByTestId('camera-controls-card')).toContainText(
+			'SCROLL TO ZOOM · CLICK SLOT TO SELECT'
+		);
 
 		await page.getByRole('button', { name: 'Clear' }).click();
-		await expect(page.locator('svg line[stroke="#7ee8c7"]')).toHaveCount(0);
-		await expect(page.locator('svg line[stroke="#9cb8ff"]')).toHaveCount(0);
-
-		await page.getByRole('button', { name: '3D' }).click();
+		await expect(
+			page.getByText('Partner strand cleared. Start again from the left.')
+		).toBeVisible();
 		await expect(page.locator('canvas')).toBeVisible();
 	});
 });

@@ -214,6 +214,7 @@
 	{#snippet sceneOverlay()}
 		<div
 			class="max-w-full rounded-lg border border-lab-line/80 bg-lab-panel/85 px-3 py-2 backdrop-blur sm:max-w-sm"
+			data-testid="slot-info-card"
 		>
 			<div class="flex flex-wrap items-center gap-2">
 				<span class="font-mono text-[9px] tracking-[0.16em] text-lab-faint uppercase">

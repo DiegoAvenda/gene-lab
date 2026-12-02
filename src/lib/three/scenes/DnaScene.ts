@@ -212,6 +212,7 @@ export class DnaScene extends LabScene {
 	private dynamicGroup = new THREE.Group();
 	private ambientParticles: THREE.Points | null = null;
 	private slots: SlotVisual[] = [];
+	private indexBadges: { sprite: THREE.Sprite; basePosition: THREE.Vector3 }[] = [];
 
 	private ready = false;
 	private builtTemplate = '';
@@ -391,6 +392,7 @@ export class DnaScene extends LabScene {
 		clearGroup(this.staticGroup);
 		clearGroup(this.dynamicGroup);
 		this.slots = [];
+		this.indexBadges = [];
 
 		const chars = template.split('');
 		const n = chars.length;
@@ -461,6 +463,10 @@ export class DnaScene extends LabScene {
 				idxSprite.position.y += posA.y >= 0 ? 0.25 : -0.25;
 			}
 			this.staticGroup.add(idxSprite);
+			this.indexBadges.push({
+				sprite: idxSprite,
+				basePosition: idxSprite.position.clone()
+			});
 
 			const pairBridgeGeom = new THREE.BufferGeometry().setFromPoints([posA, posB]);
 			const pairBridge = new THREE.Line(
@@ -1089,14 +1095,80 @@ export class DnaScene extends LabScene {
 		}
 	}
 
+	private readonly badgeWorld = new THREE.Vector3();
+	private readonly badgeProjected = new THREE.Vector3();
+	private readonly badgeScreenUp = new THREE.Vector3();
+	private readonly badgeParentQuat = new THREE.Quaternion();
+	private readonly badgeLocalUp = new THREE.Vector3();
+
+	/** Keep the floating 1–8 badges clear of the bottom HUD row and canvas edge. */
+	private clampIndexBadgesAboveHud(): void {
+		const renderer = this.renderer;
+		if (!renderer || this.indexBadges.length === 0) return;
+		const height = renderer.domElement.clientHeight;
+		if (height <= 0) return;
+
+		const safeTop = (() => {
+			const stage = renderer.domElement.closest('[data-molecular-stage]');
+			const hud = stage?.querySelector<HTMLElement>('[data-molecular-hud]');
+			const clearance = hud ? hud.offsetHeight + 28 : Math.max(96, height * 0.28);
+			return height - clearance;
+		})();
+		for (const badge of this.indexBadges) {
+			const sprite = badge.sprite;
+			sprite.position.copy(badge.basePosition);
+			sprite.getWorldPosition(this.badgeWorld);
+			this.badgeProjected.copy(this.badgeWorld).project(this.camera);
+			let screenY = ((1 - this.badgeProjected.y) / 2) * height;
+			if (screenY <= safeTop) continue;
+
+			// Convert screen-up into the badge's local space so the sprite rises
+			// with the viewport rather than drifting sideways.
+			this.badgeScreenUp
+				.set(this.badgeProjected.x, this.badgeProjected.y + 0.1, this.badgeProjected.z)
+				.unproject(this.camera)
+				.sub(this.badgeWorld)
+				.normalize();
+			const parent = sprite.parent;
+			if (parent) {
+				parent.getWorldQuaternion(this.badgeParentQuat);
+				this.badgeLocalUp
+					.copy(this.badgeScreenUp)
+					.applyQuaternion(this.badgeParentQuat.invert())
+					.normalize();
+			} else {
+				this.badgeLocalUp.copy(this.badgeScreenUp);
+			}
+
+			const distance = this.camera.position.distanceTo(this.badgeWorld);
+			const worldPerPixel = (2 * Math.tan((this.camera.fov * Math.PI) / 360) * distance) / height;
+
+			for (let pass = 0; pass < 2 && screenY > safeTop; pass += 1) {
+				sprite.position.addScaledVector(
+					this.badgeLocalUp,
+					(screenY - safeTop + 10) * worldPerPixel
+				);
+				sprite.getWorldPosition(this.badgeWorld);
+				this.badgeProjected.copy(this.badgeWorld).project(this.camera);
+				screenY = ((1 - this.badgeProjected.y) / 2) * height;
+			}
+		}
+	}
+
 	protected override onFrame(dt: number, elapsed: number): void {
-		if (this.motionPaused || this.prefersReducedMotion) return;
+		if (this.motionPaused || this.prefersReducedMotion) {
+			this.clampIndexBadgesAboveHud();
+			return;
+		}
 
 		if (this.ambientParticles) {
 			this.ambientParticles.rotation.y = elapsed * 0.025;
 		}
 
-		if (this.userInteracting) return;
+		if (this.userInteracting) {
+			this.clampIndexBadgesAboveHud();
+			return;
+		}
 
 		if (this.state.introMode) {
 			this.helixGroup.rotation.x += dt * 0.28;
@@ -1122,6 +1194,8 @@ export class DnaScene extends LabScene {
 			const pulse = 1 + Math.sin(elapsed * 3.6) * 0.08;
 			halo.scale.setScalar(pulse);
 		}
+
+		this.clampIndexBadgesAboveHud();
 	}
 
 	override dispose(): void {

@@ -180,7 +180,7 @@
 				font-size="8"
 				font-family="monospace"
 				fill="#5a7080"
-				letter-spacing="1.6">3′→5′ TEMPLATE · 5′→3′ PARTNER · 2D DOUBLE-HELIX PROJECTION</text
+				letter-spacing="1.6">3′→5′ TEMPLATE · 5′→3′ PARTNER</text
 			>
 			<text
 				x="180"
