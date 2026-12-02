@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.svelte-kit/
+build/
+.vercel/
+coverage/
+pnpm-lock.yaml
+static/assets/*.json
+test-results/
+playwright-report/
+blob-report/
+.DS_Store
