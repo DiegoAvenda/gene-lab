@@ -59,7 +59,7 @@
 	);
 </script>
 
-<div class="mx-auto w-full max-w-[1500px] px-4 pt-6 pb-16 sm:px-6 lg:px-8">
+<div class="mx-auto w-full max-w-375 px-4 pt-6 pb-16 sm:px-6 lg:px-8">
 	<!-- Header -->
 	<div
 		class="flex flex-col gap-5 border-b border-lab-line/70 pb-5 lg:flex-row lg:items-end lg:justify-between"
@@ -82,9 +82,7 @@
 			<p class="mt-2 max-w-2xl text-[13px] leading-relaxed text-lab-muted">{lesson.concept}</p>
 		</div>
 		<div class="flex w-full flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
-			<div
-				class="flex items-center gap-4 rounded-lg border border-lab-line bg-white/[0.02] px-4 py-2.5"
-			>
+			<div class="flex items-center gap-4 rounded-lg border border-lab-line bg-white/2 px-4 py-2.5">
 				<span class="flex items-center gap-1.5 text-[11px] text-lab-muted"
 					><Clock size={12} />{lesson.estimatedMinutes} min</span
 				>
@@ -195,8 +193,8 @@
 					overlay={sceneOverlay}
 					{fallback}
 					class={sceneKind === 'dna'
-						? 'h-[360px] sm:h-[430px] lg:h-[480px]'
-						: 'h-[330px] sm:h-[390px] lg:h-[430px]'}
+						? 'h-90 sm:h-107.5 lg:h-[480px]'
+						: 'h-82.5 sm:h-[390px] lg:h-[430px]'}
 					label={`${lesson.title} molecular visualization`}
 				/>
 			</div>

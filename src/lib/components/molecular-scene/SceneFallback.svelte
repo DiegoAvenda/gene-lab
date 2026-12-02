@@ -73,17 +73,38 @@
 				{@const isError = errorIndex === index}
 				{@const isSelected = selectedIndex === index}
 				{@const isGC = base === 'C' || base === 'G'}
+				{@const isValidPair =
+					p !== null &&
+					((base === 'A' && p === 'T') ||
+						(base === 'T' && p === 'A') ||
+						(base === 'C' && p === 'G') ||
+						(base === 'G' && p === 'C'))}
+				{@const bondOffsets = isGC ? [-4.2, 0, 4.2] : [-2.6, 2.6]}
+				{@const socketSign = yB >= yA ? -1 : 1}
 
-				{#if p}
+				{#if p && isValidPair && !isError}
+					{#each bondOffsets as dx}
+						<line
+							x1={x + dx}
+							y1={yA}
+							x2={x + dx}
+							y2={yB}
+							stroke={isGC ? '#9cb8ff' : '#7ee8c7'}
+							stroke-width="1.5"
+							stroke-dasharray="3.5 2.5"
+							opacity="0.9"
+						/>
+					{/each}
+				{:else if p}
 					<line
 						x1={x}
 						y1={yA}
 						x2={x}
 						y2={yB}
-						stroke={isError ? '#fb7185' : isGC ? '#9cb8ff' : '#7ee8c7'}
-						stroke-width={isGC ? 2.4 : 1.6}
-						stroke-dasharray={isError ? '2 3' : '4 2'}
-						opacity="0.85"
+						stroke="#fb7185"
+						stroke-width="1.8"
+						stroke-dasharray="2 3"
+						opacity="0.95"
 					/>
 				{:else}
 					<line
@@ -93,7 +114,7 @@
 						y2={yB}
 						stroke="#20323d"
 						stroke-dasharray="2 4"
-						opacity="0.7"
+						opacity="0.6"
 					/>
 				{/if}
 
@@ -112,11 +133,11 @@
 					<circle
 						cx={x}
 						cy={yB}
-						r="14"
+						r="13.5"
 						fill="none"
 						stroke="#45e0c8"
 						stroke-width="1.5"
-						opacity="0.8"
+						opacity="0.85"
 					/>
 				{/if}
 
@@ -132,22 +153,23 @@
 						fill="#04100e">{p}</text
 					>
 				{:else}
+					<line
+						x1={x}
+						y1={yB}
+						x2={x}
+						y2={yB + socketSign * 6}
+						stroke={isSelected ? '#45e0c8' : '#3d6378'}
+						stroke-width="2"
+						opacity="0.8"
+					/>
 					<circle
 						cx={x}
-						cy={yB}
-						r="10.5"
-						fill="#070c12"
-						stroke={isSelected ? '#45e0c8' : '#2c4c5e'}
-						stroke-dasharray="2 3"
+						cy={yB + socketSign * 8}
+						r="5.5"
+						fill="#0b151e"
+						stroke={isSelected ? '#45e0c8' : '#4c748c'}
+						stroke-width="1.6"
 					/>
-					<text
-						{x}
-						y={yB + 3}
-						text-anchor="middle"
-						font-size="9"
-						font-family="monospace"
-						fill="#5a7080">·</text
-					>
 				{/if}
 			{/each}
 

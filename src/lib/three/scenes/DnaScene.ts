@@ -141,8 +141,49 @@ function createBaseBadge(base: string, bgHex: string, muted = false): THREE.Spri
 		opacity: muted ? 0.82 : 0.98
 	});
 	const sprite = new THREE.Sprite(material);
-	sprite.scale.set(0.4, 0.4, 1);
+	sprite.scale.set(0.33, 0.33, 1);
 	sprite.renderOrder = 6;
+	return sprite;
+}
+
+function createIndexBadge(indexLabel: string): THREE.Sprite {
+	const size = 64;
+	const canvas = document.createElement('canvas');
+	canvas.width = size;
+	canvas.height = size;
+	const ctx = canvas.getContext('2d');
+	if (!ctx) throw new Error('2D canvas unavailable');
+
+	ctx.clearRect(0, 0, size, size);
+	const cx = size / 2;
+	const cy = size / 2;
+	const r = 22;
+
+	ctx.beginPath();
+	ctx.arc(cx, cy, r, 0, Math.PI * 2);
+	ctx.fillStyle = 'rgba(7, 12, 18, 0.78)';
+	ctx.fill();
+	ctx.lineWidth = 2;
+	ctx.strokeStyle = 'rgba(136, 164, 181, 0.32)';
+	ctx.stroke();
+
+	ctx.fillStyle = '#8fa9ba';
+	ctx.font = "600 26px 'JetBrains Mono', monospace";
+	ctx.textAlign = 'center';
+	ctx.textBaseline = 'middle';
+	ctx.fillText(indexLabel, cx, cy + 1);
+
+	const texture = new THREE.CanvasTexture(canvas);
+	texture.colorSpace = THREE.SRGBColorSpace;
+	const material = new THREE.SpriteMaterial({
+		map: texture,
+		transparent: true,
+		depthWrite: false,
+		opacity: 0.9
+	});
+	const sprite = new THREE.Sprite(material);
+	sprite.scale.set(0.25, 0.25, 1);
+	sprite.renderOrder = 3;
 	return sprite;
 }
 
@@ -412,16 +453,13 @@ export class DnaScene extends LabScene {
 			const templateGroup = this.buildBasePlateGroup(base, posA, chordDir, perp, i, true);
 			this.staticGroup.add(templateGroup);
 
-			const idxSprite = createTextSprite(String(i + 1), {
-				color: '#88a4b5',
-				background: 'rgba(7, 12, 18, 0.72)',
-				scale: 0.42,
-				fontSize: 44,
-				width: 96,
-				height: 96
-			});
+			const idxSprite = createIndexBadge(String(i + 1));
 			const radialOutA = new THREE.Vector3(0, posA.y, posA.z).normalize();
-			idxSprite.position.copy(posA).addScaledVector(radialOutA, 0.34);
+			idxSprite.position.copy(posA).addScaledVector(radialOutA, 0.48);
+			// Nudge equatorial front/back badges vertically so they never project across the base ring
+			if (Math.abs(posA.y) < 0.55) {
+				idxSprite.position.y += posA.y >= 0 ? 0.25 : -0.25;
+			}
 			this.staticGroup.add(idxSprite);
 
 			const pairBridgeGeom = new THREE.BufferGeometry().setFromPoints([posA, posB]);
@@ -439,10 +477,12 @@ export class DnaScene extends LabScene {
 			const partnerBackboneGroup = new THREE.Group();
 			const partnerGroup = new THREE.Group();
 			const bondGroup = new THREE.Group();
+			const mid = posA.clone().lerp(posB, 0.5);
+			bondGroup.position.copy(mid);
 			this.dynamicGroup.add(partnerBackboneGroup, partnerGroup, bondGroup);
 
 			const highlightRing = new THREE.Mesh(
-				new THREE.TorusGeometry(0.28, 0.022, 10, 32),
+				new THREE.TorusGeometry(0.21, 0.018, 10, 32),
 				new THREE.MeshBasicMaterial({
 					color: LAB.accent,
 					transparent: true,
@@ -450,7 +490,7 @@ export class DnaScene extends LabScene {
 					depthWrite: false
 				})
 			);
-			highlightRing.position.copy(posB).addScaledVector(chordDir, -0.45);
+			highlightRing.position.copy(posB).addScaledVector(chordDir, -0.39);
 			this.alignMeshToFrame(highlightRing, chordDir, perp);
 			highlightRing.rotateY(Math.PI / 2);
 			this.dynamicGroup.add(highlightRing);
@@ -464,7 +504,6 @@ export class DnaScene extends LabScene {
 					depthWrite: false
 				})
 			);
-			const mid = posA.clone().lerp(posB, 0.5);
 			pulseRing.position.copy(mid);
 			this.alignMeshToFrame(pulseRing, chordDir, perp);
 			pulseRing.rotateY(Math.PI / 2);
@@ -676,6 +715,9 @@ export class DnaScene extends LabScene {
 	}
 
 	private rebuildPartnerSlot(slot: SlotVisual): void {
+		this.activePlacementTween.get(slot.index)?.();
+		this.activePlacementTween.delete(slot.index);
+
 		clearGroup(slot.partnerGroup);
 		clearGroup(slot.partnerBackboneGroup);
 		clearGroup(slot.bondGroup);
@@ -683,6 +725,7 @@ export class DnaScene extends LabScene {
 		const { posA, posB, chordDir, chordLen, perp, index, templateBase, partnerBase, isError } =
 			slot;
 		const partnerInward = chordDir.clone().negate();
+		const bondOrigin = slot.bondGroup.position;
 		const n = this.slots.length;
 
 		if (partnerBase) {
@@ -726,25 +769,31 @@ export class DnaScene extends LabScene {
 			if (expectedComplement(templateBase) === partnerBase && !isError) {
 				const count = hBondCount(templateBase, partnerBase);
 				const bondColor = count === 3 ? H_BOND_GC_COLOR : H_BOND_AT_COLOR;
-				const offsets = count === 3 ? [-0.11, 0, 0.11] : [-0.078, 0.078];
-				const pStart = posA.clone().addScaledVector(chordDir, tipA + 0.03);
-				const pEnd = posA.clone().addScaledVector(chordDir, tipB - 0.03);
+				const offsets = count === 3 ? [-0.125, 0, 0.125] : [-0.085, 0.085];
+				const pStart = posA
+					.clone()
+					.addScaledVector(chordDir, tipA + 0.02)
+					.sub(bondOrigin);
+				const pEnd = posA
+					.clone()
+					.addScaledVector(chordDir, tipB - 0.02)
+					.sub(bondOrigin);
 				const gap = pStart.distanceTo(pEnd);
 				const dashes = 3;
 
 				for (const lateral of offsets) {
 					for (let d = 0; d < dashes; d += 1) {
-						const t0 = (d + 0.12) / dashes;
-						const t1 = (d + 0.78) / dashes;
-						const segLen = Math.max(0.04, gap * (t1 - t0));
+						const t0 = (d + 0.1) / dashes;
+						const t1 = (d + 0.8) / dashes;
+						const segLen = Math.max(0.045, gap * (t1 - t0));
 						const dashMesh = new THREE.Mesh(
-							new THREE.CapsuleGeometry(0.022, segLen, 4, 8),
+							new THREE.CapsuleGeometry(0.025, segLen, 4, 8),
 							new THREE.MeshStandardMaterial({
 								color: bondColor,
-								emissive: new THREE.Color(bondColor).multiplyScalar(0.65),
-								roughness: 0.25,
+								emissive: new THREE.Color(bondColor).multiplyScalar(0.85),
+								roughness: 0.2,
 								transparent: true,
-								opacity: 0.92
+								opacity: 0.95
 							})
 						);
 						const midT = (t0 + t1) / 2;
@@ -756,8 +805,14 @@ export class DnaScene extends LabScene {
 					}
 				}
 			} else {
-				const pStart = posA.clone().addScaledVector(chordDir, tipA + 0.02);
-				const pEnd = posA.clone().addScaledVector(chordDir, tipB - 0.02);
+				const pStart = posA
+					.clone()
+					.addScaledVector(chordDir, tipA + 0.02)
+					.sub(bondOrigin);
+				const pEnd = posA
+					.clone()
+					.addScaledVector(chordDir, tipB - 0.02)
+					.sub(bondOrigin);
 				const clashGeom = new THREE.BufferGeometry().setFromPoints([pStart, pEnd]);
 				const clashLine = new THREE.Line(
 					clashGeom,
@@ -783,28 +838,55 @@ export class DnaScene extends LabScene {
 			);
 
 			const socketGroup = new THREE.Group();
-			const socketCenter = posB.clone().addScaledVector(partnerInward, 0.48);
+			const pegCenter = posB.clone().addScaledVector(partnerInward, 0.29);
+			const socketCenter = posB.clone().addScaledVector(partnerInward, 0.39);
 
-			const socketRing = new THREE.Mesh(
-				new THREE.TorusGeometry(0.18, 0.022, 8, 28),
+			// Minimalist glycosidic connector peg from deoxyribose to docking socket
+			const peg = new THREE.Mesh(
+				new THREE.CylinderGeometry(0.026, 0.026, 0.18, 10),
+				new THREE.MeshStandardMaterial({
+					color: '#466a80',
+					emissive: new THREE.Color('#224154').multiplyScalar(0.35),
+					roughness: 0.4,
+					transparent: true,
+					opacity: 0.72
+				})
+			);
+			peg.position.copy(pegCenter);
+			peg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), partnerInward);
+			socketGroup.add(peg);
+
+			// Neutral macromolecular docking collar (scale-consistent, no purine/pyrimidine spoiler)
+			const socketCollar = new THREE.Mesh(
+				new THREE.TorusGeometry(0.115, 0.02, 8, 24),
 				new THREE.MeshStandardMaterial({
 					color: '#4c748c',
 					emissive: new THREE.Color('#2d5a73').multiplyScalar(0.45),
 					roughness: 0.35,
 					transparent: true,
-					opacity: 0.72
+					opacity: 0.78
 				})
 			);
-			socketRing.position.copy(socketCenter);
-			this.alignMeshToFrame(socketRing, partnerInward, perp);
-			socketRing.rotateY(Math.PI / 2);
-			socketRing.userData.isSocket = true;
-			socketGroup.add(socketRing);
+			socketCollar.position.copy(socketCenter);
+			this.alignMeshToFrame(socketCollar, partnerInward, perp);
+			socketCollar.rotateY(Math.PI / 2);
+			socketCollar.userData.isSocket = true;
+			socketGroup.add(socketCollar);
 
-			const badge = createBaseBadge('·', '#4a6b80', true);
-			badge.position.copy(socketCenter);
-			badge.scale.set(0.32, 0.32, 1);
-			socketGroup.add(badge);
+			const socketCap = new THREE.Mesh(
+				new THREE.CylinderGeometry(0.092, 0.092, 0.022, 16),
+				new THREE.MeshStandardMaterial({
+					color: '#1b3140',
+					emissive: new THREE.Color('#2d5a73').multiplyScalar(0.28),
+					roughness: 0.45,
+					transparent: true,
+					opacity: 0.55
+				})
+			);
+			socketCap.position.copy(socketCenter);
+			socketCap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), partnerInward);
+			socketCap.userData.isSocket = true;
+			socketGroup.add(socketCap);
 
 			const hitSphere = new THREE.Mesh(
 				new THREE.SphereGeometry(0.38, 10, 8),
@@ -817,8 +899,11 @@ export class DnaScene extends LabScene {
 			slot.partnerGroup.add(socketGroup);
 
 			const tipA = 0.32 + (isPurine(templateBase) ? 0.68 : 0.46);
-			const guideStart = posA.clone().addScaledVector(chordDir, tipA + 0.05);
-			const guideEnd = posB.clone().addScaledVector(partnerInward, 0.68);
+			const guideStart = posA
+				.clone()
+				.addScaledVector(chordDir, tipA + 0.05)
+				.sub(bondOrigin);
+			const guideEnd = posB.clone().addScaledVector(partnerInward, 0.46).sub(bondOrigin);
 			const guideGeom = new THREE.BufferGeometry().setFromPoints([guideStart, guideEnd]);
 			const guideLine = new THREE.Line(
 				guideGeom,
@@ -827,7 +912,7 @@ export class DnaScene extends LabScene {
 					dashSize: 0.08,
 					gapSize: 0.1,
 					transparent: true,
-					opacity: 0.45
+					opacity: 0.38
 				})
 			);
 			guideLine.computeLineDistances();
@@ -870,17 +955,28 @@ export class DnaScene extends LabScene {
 			}
 		});
 
+		const setBondOpacity = (alpha: number) => {
+			slot.bondGroup.traverse((child) => {
+				if (child instanceof THREE.Mesh && child.userData.isHBond) {
+					(child.material as THREE.MeshStandardMaterial).opacity = 0.95 * alpha;
+				}
+			});
+		};
+		setBondOpacity(0);
+
 		const cancelBond = this.animator.add({
 			duration: 0.34,
 			delay: 0.18,
 			ease: easeOutCubic,
 			onUpdate: (t) => {
-				slot.bondGroup.scale.setScalar(0.01 + t * 0.99);
+				slot.bondGroup.scale.setScalar(0.15 + t * 0.85);
+				setBondOpacity(t);
 				slot.pulseRing.scale.setScalar(0.75 + t * 1.15);
 				pulseMat.opacity = Math.sin(t * Math.PI) * (correct ? 0.78 : 0.55);
 			},
 			onComplete: () => {
 				slot.bondGroup.scale.setScalar(1);
+				setBondOpacity(1);
 				pulseMat.opacity = 0;
 			}
 		});
@@ -891,6 +987,7 @@ export class DnaScene extends LabScene {
 			slot.partnerGroup.position.set(0, 0, 0);
 			slot.partnerGroup.scale.setScalar(1);
 			slot.bondGroup.scale.setScalar(1);
+			setBondOpacity(1);
 			pulseMat.opacity = 0;
 		});
 	}

@@ -1,0 +1,41 @@
+
+> genome-forge@0.1.0 dev
+> vite dev --port 4174 --strictPort
+
+[2m11:08:06 a.m.[22m [36m[1m[vite][22m[39m [34m[2m(ssr)[22m[39m Re-optimizing dependencies because vite config has changed
+[2m11:08:06 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m Re-optimizing dependencies because vite config has changed
+
+  [32m[1mVITE[22m v8.3.0[39m  [2mready in [0m[1m6203[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m4174[22m/[39m
+[2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[2m11:08:54 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m11:09:02 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m11:09:05 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependencies optimized: [33m@lucide/svelte, tailwind-merge, tailwind-variants, zod[32m[39m
+[2m11:09:05 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32moptimized dependencies changed. reloading[39m
+[2m11:09:12 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m11:09:15 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependency optimized: [33mbetter-auth/svelte[32m[39m
+[2m11:09:21 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m11:09:24 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependencies optimized: [33mthree, three/examples/jsm/controls/OrbitControls.js[32m[39m
+[2m11:18:20 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/@fs/c:/Users/eliza/projects/gene-lab/src/routes/layout.css[22m
+[2m11:18:20 a.m.[22m [36m[1m[vite][22m[39m [34m[2m(ssr)[22m[39m [32mpage reload [39m[2msrc/lib/components/molecular-scene/MolecularStage.svelte[22m
+[2m11:18:20 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/@fs/c:/Users/eliza/projects/gene-lab/src/lib/components/molecular-scene/MolecularStage.svelte[22m
+[2m11:18:20 a.m.[22m [36m[1m[vite][22m[39m [34m[2m(ssr)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/src/lib/components/molecular-scene/MolecularStage.svelte[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m changed tsconfig file detected: C:/Users/eliza/projects/gene-lab/.svelte-kit/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/client/nodes/0.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/client/nodes/1.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/client/nodes/2.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/client/nodes/3.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/client/nodes/9.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/client/nodes/5.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/client/nodes/8.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/client/app.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [34m[2m(ssr)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/shared/error-template.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [34m[2m(ssr)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/server/internal.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/client/matchers.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/root.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [34m[2m(ssr)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/root.js[22m
+[2m11:18:34 a.m.[22m [36m[1m[vite][22m[39m [34m[2m(ssr)[22m[39m [32mpage reload [39m[2mc:/Users/eliza/projects/gene-lab/.svelte-kit/generated/root.svelte[22m
+[2m11:21:14 a.m.[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/@fs/c:/Users/eliza/projects/gene-lab/src/routes/layout.css[22m
+[2m11:21:14 a.m.[22m [36m[1m[vite][22m[39m [34m[2m(ssr)[22m[39m [32mpage reload [39m[2mstart-dev.bat[22m

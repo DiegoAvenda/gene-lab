@@ -213,13 +213,7 @@
 >
 	{#snippet sceneOverlay()}
 		<div
-			class="pointer-events-none absolute top-3 left-1/2 z-10 hidden -translate-x-1/2 rounded-md border border-lab-line/70 bg-lab-panel/75 px-2.5 py-1 font-mono text-[9px] tracking-[0.12em] text-lab-faint uppercase backdrop-blur md:block"
-		>
-			Educational molecular model · not an atomic structure
-		</div>
-
-		<div
-			class="pointer-events-none absolute bottom-3 left-3 z-10 max-w-[78%] rounded-lg border border-lab-line/80 bg-lab-panel/85 px-3 py-2 backdrop-blur sm:max-w-sm"
+			class="max-w-full rounded-lg border border-lab-line/80 bg-lab-panel/85 px-3 py-2 backdrop-blur sm:max-w-sm"
 		>
 			<div class="flex flex-wrap items-center gap-2">
 				<span class="font-mono text-[9px] tracking-[0.16em] text-lab-faint uppercase">

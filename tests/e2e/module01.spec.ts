@@ -237,6 +237,27 @@ test.describe('Module 01 — Protein Foundry', () => {
 		await expect(page.getByText('Educational molecular model')).toBeVisible();
 		await expect(page.getByText('Pos 1/8')).toBeVisible();
 
+		// Ensure the disclaimer trigger and top-right Pause button never overlap
+		const disclaimerBox = await page.getByTestId('model-disclaimer-trigger').boundingBox();
+		const pauseBox = await page.getByTestId('toggle-motion').boundingBox();
+		expect(disclaimerBox).not.toBeNull();
+		expect(pauseBox).not.toBeNull();
+		if (disclaimerBox && pauseBox) {
+			const overlaps =
+				disclaimerBox.x < pauseBox.x + pauseBox.width &&
+				disclaimerBox.x + disclaimerBox.width > pauseBox.x &&
+				disclaimerBox.y < pauseBox.y + pauseBox.height &&
+				disclaimerBox.y + disclaimerBox.height > pauseBox.y;
+			expect(overlaps).toBe(false);
+		}
+
+		await page.getByTestId('model-disclaimer-trigger').click();
+		await expect(
+			page.getByText(
+				'Educational molecular model — not an experimentally determined atomic structure.'
+			)
+		).toBeVisible();
+
 		await expect(page.getByTestId('toggle-motion')).toBeVisible();
 		await page.getByTestId('toggle-motion').click();
 		await expect(page.getByTestId('toggle-motion')).toContainText('Play');
@@ -245,8 +266,21 @@ test.describe('Module 01 — Protein Foundry', () => {
 		await page.getByTestId('begin-synthesis').click();
 		await expect(page.getByTestId('lesson-dna-intro')).toHaveCount(0);
 
+		// Place A–T (2 H-bonds) and C–G (3 H-bonds) and verify 2D sync & Clear
+		await page.getByTestId('partner-slot-0').click();
+		await page.getByTestId('base-palette-A').click();
+		await page.getByTestId('partner-slot-2').click();
+		await page.getByTestId('base-palette-G').click();
+
 		await page.getByRole('button', { name: '2D' }).click();
 		await expect(page.getByText('2D DOUBLE-HELIX PROJECTION')).toBeVisible();
+		await expect(page.locator('svg line[stroke="#7ee8c7"]')).toHaveCount(2);
+		await expect(page.locator('svg line[stroke="#9cb8ff"]')).toHaveCount(3);
+
+		await page.getByRole('button', { name: 'Clear' }).click();
+		await expect(page.locator('svg line[stroke="#7ee8c7"]')).toHaveCount(0);
+		await expect(page.locator('svg line[stroke="#9cb8ff"]')).toHaveCount(0);
+
 		await page.getByRole('button', { name: '3D' }).click();
 		await expect(page.locator('canvas')).toBeVisible();
 	});
